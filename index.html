@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2026 年度關鍵字卡｜Year Keyword Card</title>
+<style>body{font-family:system-ui,sans-serif;background:#0f2e2a;color:#f4f1e6;margin:0;padding:24px}main{max-width:560px;margin:auto}label{display:block;margin:14px 0 6px}input{width:100%;padding:12px;border-radius:10px;border:0;font-size:16px;box-sizing:border-box}button{background:#f2c14e;border:0;padding:14px 22px;border-radius:999px;font-size:17px;font-weight:700;margin:18px 8px 0 0;cursor:pointer}#card{margin-top:20px}#card svg{width:100%;height:auto;border-radius:16px}pre{white-space:pre-wrap;background:#173f38;padding:16px;border-radius:12px}</style></head>
+<body><main><h1>2026 年度關鍵字卡</h1><p>填 3 個關鍵字、一件沒拍下來的小事、一個 2027 願望，產生可分享的年度報告卡，願望自動拆成一小步。</p>
+<label>名字<input id="name" value="鱷魚"></label><label>關鍵字（逗號分隔，最多 3 個）<input id="kw" value="開始,做工具,還在路上"></label>
+<label>沒拍下來的小事<input id="moment" value="寒流夜裡把願望拆成一小步"></label><label>2027 願望<input id="wish" value="每週寫一首歌"></label>
+<button id="go">產生我的年度報告</button><button id="copy">複製分享文</button><button id="save">下載 SVG 卡片</button><p id="status" role="status"></p>
+<div id="card"></div><pre id="out"></pre><p>胡安格 HUNAG × 布丁｜唱歌的人 × 做軟體的人</p></main>
+<script type="module">import{buildCard,cardToSvg}from"./src/card.js";let last="";
+function render(){const c=buildCard({name:nameEl.value,keywords:kw.value,moment:moment.value,wish:wish.value});document.getElementById("card").innerHTML=cardToSvg(c);last=c.shareText+"\n\n願望拆解：\n"+c.steps.map((s,i)=>`${i+1}. ${s}`).join("\n");out.textContent=last;}
+const statusEl=document.getElementById("status"),nameEl=document.getElementById("name"),kw=document.getElementById("kw"),moment=document.getElementById("moment"),wish=document.getElementById("wish"),out=document.getElementById("out");
+document.getElementById("go").onclick=render;document.getElementById("copy").onclick=async()=>{try{await navigator.clipboard.writeText(last);statusEl.textContent="已複製分享文。";}catch{statusEl.textContent="無法自動複製，請選取下方文字。";}};document.getElementById("save").onclick=()=>{const svg=document.querySelector("#card svg");const url=URL.createObjectURL(new Blob([svg.outerHTML],{type:"image/svg+xml;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="year-keyword-card.svg";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};render();</script></body></html>

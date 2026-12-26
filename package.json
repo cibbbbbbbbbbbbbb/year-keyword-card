@@ -1,0 +1,11 @@
+{
+  "description": "2026 年度關鍵字卡／願望拆解產生器 | Year Keyword Card & Wish Splitter",
+  "license": "MIT",
+  "name": "year-keyword-card",
+  "scripts": {
+    "demo": "node -e \"import('./src/card.js').then(m=>console.log(m.buildCard(m.SAMPLE).shareText))\"",
+    "test": "node --test"
+  },
+  "type": "module",
+  "version": "1.0.1"
+}
