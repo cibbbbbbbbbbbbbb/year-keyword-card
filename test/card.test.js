@@ -34,3 +34,19 @@ test("long card text wraps into separate SVG lines", () => {
   assert.match(svg, /y="696"/);
   assert.match(svg, /y="898"/);
 });
+
+test("year rolls over in text, SVG and empty wish fallback", () => {
+  const c = buildCard({ year: "2027", wish: "演出" });
+  assert.match(c.shareText, /2028 願望/);
+  assert.match(cardToSvg(c), /2028：演出/);
+  assert.match(cardToSvg(buildCard({ year: 2027 })), /2028，先拆/);
+  assert.equal(buildCard({ year: Infinity }).year, 2026);
+});
+
+test("preserves astral characters at limits and counts distinct keywords", () => {
+  const k = "a".repeat(11) + "🎤";
+  const c = buildCard({ keywords: [k, k], wish: "🎵".repeat(61) });
+  assert.deepEqual(c.keywords, [k]);
+  assert.equal(c.wish, "🎵".repeat(60));
+  assert.match(cardToSvg(c), /今年的 1 個/);
+});

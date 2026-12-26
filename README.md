@@ -12,7 +12,7 @@ Turn your 2026 into a shareable year-in-review card: 3 keywords, one unphotograp
 
 ## 使用示例 | Usage
 ```bash
-npm test        # 7 tests
+npm test        # 9 tests
 npm run demo    # prints the sample share text
 # 或直接用瀏覽器開 index.html（需以 http 伺服器開啟 ES module）
 npx serve .     # then open the printed URL
@@ -29,3 +29,8 @@ const svg = cardToSvg(card);   // 1080×1350 shareable card
 Vanilla JavaScript (ES modules), Node built-in test runner, inline SVG. Core logic in `src/card.js` is framework-agnostic and can be dropped into React/Vue as-is.
 
 由胡安格 HUNAG × 布丁製作｜唱歌的人 × 做軟體的人。網站、預約頁、AI 小工具接案中。
+
+## 跨年範例 | Year rollover
+`buildCard({ year: 2027, keywords: "街景,街景", wish: "錄音" })` → 1 個關鍵字，2028 願望。
+The API accepts four-digit years and defaults to 2026. Text limits count Unicode code points, not joined emoji sequences.
+網頁預設回顧 2026。音樂人可搭配 [和弦與剪接工具 / Chord Tool & City Cuts](https://github.com/cibbbbbbbbbbbbbb/hunag-chord-tool) 安排下一支影片。

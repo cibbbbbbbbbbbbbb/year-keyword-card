@@ -1,9 +1,13 @@
+function clip(value, limit) {
+  return Array.from(String(value ?? "").trim()).slice(0, limit).join("");
+}
+
 // Year Keyword Card core logic (no dependencies, works in browser & Node)
 export function normalizeKeywords(input, max = 3) {
   const raw = Array.isArray(input) ? input : String(input ?? "").split(/[,，、\s]+/);
   const seen = new Set(); const out = [];
   for (const item of raw) {
-    const k = String(item).trim().slice(0, 12);
+    const k = clip(item, 12);
     if (!k || seen.has(k)) continue;
     seen.add(k); out.push(k);
     if (out.length >= max) break;
@@ -11,7 +15,7 @@ export function normalizeKeywords(input, max = 3) {
   return out;
 }
 export function splitWish(wish) {
-  const w = String(wish ?? "").trim().slice(0, 60);
+  const w = clip(wish, 60);
   if (!w) return [];
   return [
     `今天先做 10 分鐘：為「${w}」寫下第一個小動作`,
@@ -22,18 +26,18 @@ export function splitWish(wish) {
 export function buildCard({ name = "", year = 2026, keywords = [], moment = "", wish = "" } = {}) {
   const ks = normalizeKeywords(keywords);
   const card = {
-    name: String(name).trim().slice(0, 20) || "我",
-    year: Number(year) || 2026,
+    name: clip(name, 20) || "我",
+    year: /^[1-9]\d{3}$/.test(String(year).trim()) ? Number(year) : 2026,
     keywords: ks.length ? ks : ["還在路上"],
-    moment: String(moment).trim().slice(0, 80),
-    wish: String(wish).trim().slice(0, 60),
+    moment: clip(moment, 80),
+    wish: clip(wish, 60),
     steps: splitWish(wish),
   };
   card.shareText = [
     `${card.name}的 ${card.year} 年度報告`,
     `關鍵字：${card.keywords.join(" / ")}`,
     card.moment ? `沒拍下來的小事：${card.moment}` : null,
-    card.wish ? `2027 願望：${card.wish}（先拆成一小步）` : null,
+    card.wish ? `${card.year + 1} 願望：${card.wish}（先拆成一小步）` : null,
     "#年度報告 #胡安格",
   ].filter(Boolean).join("\n");
   return card;
@@ -48,6 +52,6 @@ function lines(text, y, size, maxChars, color, weight = "normal") {
 export function cardToSvg(card) {
   const chips = card.keywords.map((k, i) =>
     `<rect x="${70 + i * 300}" y="430" width="270" height="96" rx="48" fill="#f4f1e6"/><text x="${205 + i * 300}" y="492" font-size="${Math.min(44, Math.floor(230 / Math.max(1, Array.from(k).length)))}" font-weight="bold" fill="#0f2e2a" text-anchor="middle">${esc(k)}</text>`).join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350"><rect width="1080" height="1350" fill="#0f2e2a"/>${lines(`${card.name}的 ${card.year} 年度報告`, 150, 56, 16, "#f2c14e", "bold")}<text x="540" y="330" font-size="46" fill="#f4f1e6" text-anchor="middle">今年的 3 個關鍵字</text>${chips}${lines(card.moment || "有一件小事，沒拍下來，但記得", 650, 36, 24, "#f4f1e6")}${lines(card.wish ? `2027：${card.wish}` : "2027，先拆成一小步", 850, 38, 23, "#f2c14e", "bold")}<text x="540" y="1220" font-size="38" fill="#f4f1e6" text-anchor="middle">胡安格 HUNAG × 布丁</text></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350"><rect width="1080" height="1350" fill="#0f2e2a"/>${lines(`${card.name}的 ${card.year} 年度報告`, 150, 56, 16, "#f2c14e", "bold")}<text x="540" y="330" font-size="46" fill="#f4f1e6" text-anchor="middle">今年的 ${card.keywords.length} 個關鍵字</text>${chips}${lines(card.moment || "有一件小事，沒拍下來，但記得", 650, 36, 24, "#f4f1e6")}${lines(card.wish ? `${card.year + 1}：${card.wish}` : `${card.year + 1}，先拆成一小步`, 850, 38, 23, "#f2c14e", "bold")}<text x="540" y="1220" font-size="38" fill="#f4f1e6" text-anchor="middle">胡安格 HUNAG × 布丁</text></svg>`;
 }
 export const SAMPLE = { name: "鱷魚", year: 2026, keywords: "開始,做工具,還在路上", moment: "寒流夜裡把願望拆成一小步", wish: "每週寫一首歌" };
